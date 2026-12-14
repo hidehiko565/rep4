@@ -15,15 +15,18 @@ BASE_DIR = Path(r"D:\Python\qwen_clone")
 
 MODEL_NAME = BASE_DIR / "models" / "Qwen3-TTS-12Hz-0.6B-Base"
 
-REF_AUDIO = BASE_DIR / "sample.mp3"
+REF_AUDIO = BASE_DIR / "sample2.mp3"
 INPUT_FILE = BASE_DIR / "input.txt"
 OUTPUT_FILE = BASE_DIR / "output.wav"
 
 # 分割した音声の保存先
 TEMP_DIR = BASE_DIR / "temp_audio"
 
+# 分割した音声連番の初期値
+TEMP_NUMBER = 11
+
 # 1回の生成で読み上げる最大文字数
-MAX_CHARS = 100
+MAX_CHARS = 40
 
 # 文章間の無音時間（秒）
 PAUSE_SECONDS = 0.4
@@ -156,6 +159,7 @@ TEMP_DIR.mkdir(exist_ok=True)
 audio_parts = []
 sample_rate = None
 
+cnt = TEMP_NUMBER
 for i, (chunk, is_paragraph_end) in enumerate(chunks, 1):
 
     print("\n--------------------------------")
@@ -181,7 +185,7 @@ for i, (chunk, is_paragraph_end) in enumerate(chunks, 1):
             raise ValueError("サンプリング周波数が一致しません。")
 
         # 個別音声を保存
-        temp_file = TEMP_DIR / f"part_{i:04d}.wav"
+        temp_file = TEMP_DIR / f"part_{cnt:04d}.wav"
 
         sf.write(temp_file, audio, sr)
 
@@ -202,6 +206,8 @@ for i, (chunk, is_paragraph_end) in enumerate(chunks, 1):
         audio_parts.append(silence)
 
         print(f"完了: {temp_file.name}")
+        
+        cnt += 1
 
     except Exception as e:
 
